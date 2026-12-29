@@ -1,0 +1,26 @@
+{
+  "name": "trainlcd-technical-notes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/serve.js --watch",
+    "preview": "node scripts/serve.js",
+    "start": "npm run dev",
+    "test": "npm run build && node scripts/test.js",
+    "deploy:check": "npm run build && cf deploy ./dist --dry-run",
+    "deploy": "npm run build && cf deploy ./dist"
+  },
+  "devDependencies": {
+    "cf": "1.4.0",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^15.2.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  }
+}
