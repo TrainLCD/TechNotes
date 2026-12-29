@@ -6,6 +6,20 @@ process.env.PORT = '0'
 const { server } = await import('./serve.js')
 if (!server.listening) await once(server, 'listening')
 const base = 'http://localhost:' + server.address().port + '/'
+
+async function waitForCache(page, urls) {
+  await page.evaluate(async (pending) => {
+    const deadline = performance.now() + 8000
+    while (pending.length) {
+      const cached = await Promise.all(pending.map((url) => caches.match(url)))
+      pending = pending.filter((_, i) => !cached[i])
+      if (!pending.length) return
+      if (performance.now() >= deadline) throw Error('Not cached: ' + pending.join(', '))
+      await new Promise(requestAnimationFrame)
+    }
+  }, urls)
+}
+
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
@@ -82,11 +96,95 @@ try {
   // A reader who follows a direct link has never loaded the homepage.
   const direct = await browser.newPage({ colorScheme: 'dark' })
   await direct.goto(articles[0] + '?source=direct')
-  await direct.waitForFunction(async (url) => !!(await caches.match(url)), articles[0], { timeout: 8000 })
+  await waitForCache(direct, [articles[0]])
   await direct.context().setOffline(true)
   await direct.goto(articles[0])
   assert.equal(await direct.locator('.prose').textContent(), original)
   assert.equal(await direct.getAttribute('html', 'data-theme'), 'dark')
+  const reader = await browser.newPage({ colorScheme: 'dark', hasTouch: true })
+  // Delay the first registration until the reader has moved a pair into the lightbox.
+  await reader.addInitScript(() => {
+    if (window !== top || navigator.serviceWorker.controller) return
+    const sw = navigator.serviceWorker
+    const register = sw.register.bind(sw)
+    sw.register = async (...args) => {
+      await new Promise((resolve) => document.addEventListener('click', resolve, { once: true }))
+      return register(...args)
+    }
+  })
+  await reader.goto(base + 'posts/raptor-route-search/')
+  const viewer = reader.locator('#lightbox')
+  const shots = reader.locator('.screenshot img:visible')
+  async function checkScreenshots(theme) {
+    const images = await shots.evaluateAll((imgs) =>
+      imgs.map((img) => [img.src, img.naturalWidth]),
+    )
+    assert.equal(images.length, 5)
+    for (const [src, width] of images) {
+      assert.ok(src.endsWith('-' + theme + '.png'))
+      assert.ok(width > 0)
+    }
+  }
+  await checkScreenshots('dark')
+  const images = await reader.locator('.screenshot img').evaluateAll((imgs) => imgs.map((img) => img.src))
+  assert.equal(images.length, 10)
+  await shots.last().click()
+  await waitForCache(reader, [reader.url(), ...images])
+  await reader.context().setOffline(true)
+  await reader.emulateMedia({ colorScheme: 'light' })
+  await viewer.locator('img[src$="stops-light.png"]:visible').waitFor()
+  assert.equal(await viewer.locator('img:visible').count(), 1)
+  await reader.keyboard.press('Escape')
+  await viewer.waitFor({ state: 'hidden' })
+  await checkScreenshots('light')
+  await reader.reload()
+  await checkScreenshots('light')
+  await reader.click('#theme')
+  await checkScreenshots('dark')
+  const articleUrl = reader.url()
+  const zoom = viewer.locator('.zoom')
+  const settle = () => zoom.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => true))
+  const inlineWidth = await shots.first().evaluate((img) => img.offsetWidth)
+  const firstImage = await shots.first().getAttribute('src')
+  await shots.first().click()
+  const scroll = await reader.evaluate(() => window.scrollY)
+  assert.equal(reader.url(), articleUrl)
+  assert.equal(await viewer.locator('img:visible').getAttribute('src'), firstImage)
+  await settle()
+  assert.ok(await zoom.evaluate((el) => el.getAnimations()[0].effect.getKeyframes()[0].transform))
+  assert.ok((await zoom.evaluate((el) => el.offsetWidth)) > inlineWidth)
+  await viewer.locator('img:visible').click()
+  await viewer.waitFor({ state: 'hidden' })
+  assert.equal(await reader.evaluate(() => window.scrollY), scroll)
+  assert.ok(await reader.isVisible('.screenshot:focus'))
+  await reader.keyboard.press('Enter')
+  await settle()
+  assert.equal(await viewer.evaluate((el) => el.scrollTop), 0)
+  await reader.keyboard.press('Escape')
+  await viewer.waitFor({ state: 'hidden' })
+  assert.equal(await reader.evaluate(() => window.scrollY), scroll)
+  assert.ok(await reader.isVisible('.screenshot:focus'))
+  await checkScreenshots('dark')
+  await reader.emulateMedia({ reducedMotion: 'reduce' })
+  await reader.setViewportSize({ width: 360, height: 760 })
+  await reader.click('#theme')
+  await shots.last().click()
+  assert.ok((await viewer.locator('img:visible').getAttribute('src')).endsWith('stops-light.png'))
+  assert.equal(await zoom.evaluate((el) => el.getAnimations().length), 0)
+  assert.ok(await viewer.evaluate((el) => el.scrollHeight > el.clientHeight && el.scrollWidth === el.clientWidth))
+  await viewer.evaluate((el) => { el.scrollTop = el.scrollHeight })
+  await viewer.locator('img:visible').tap()
+  assert.ok(await viewer.isHidden())
+  await shots.first().tap()
+  assert.equal(await viewer.evaluate((el) => el.scrollTop), 0)
+  await viewer.locator('[data-close]').click()
+  assert.ok(await viewer.isHidden())
+  assert.equal(reader.url(), articleUrl)
+  await reader.setViewportSize({ width: 320, height: 790 })
+  await shots.first().tap()
+  await reader.touchscreen.tap(3, 300)
+  assert.ok(await viewer.isHidden())
+  await checkScreenshots('light')
   console.log('Passed navigation, layout, theme, tags, search, highlighting and offline checks.')
 } finally {
   await browser?.close()

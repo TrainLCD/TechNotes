@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import MarkdownIt from 'markdown-it'
@@ -20,6 +21,22 @@ const md = new MarkdownIt({
 const escape = md.utils.escapeHtml
 md.renderer.rules.table_open = () => '<div class="table-wrap" tabindex="0"><table>'
 md.renderer.rules.table_close = () => '</table></div>'
+
+// Keep both captures in the page so the existing offline cache can save both.
+const renderImage = md.renderer.rules.image
+md.renderer.rules.image = (tokens, index, options, env, renderer) => {
+  const token = tokens[index]
+  const match = /^\.\.\/\.\.\/(images\/screenshots\/[\w-]+(?:[./][\w-]+)*)-light\.png$/.exec(token.attrGet('src'))
+  if (!match || token.level !== 0) return renderImage(tokens, index, options, env, renderer)
+
+  const alt = escape(renderer.renderInlineAsText(token.children, options, env))
+  const images = ['light', 'dark'].map((theme) => {
+    const path = match[1] + '-' + theme + '.png'
+    if (!existsSync('public/' + path)) throw Error('Missing screenshot: ' + path)
+    return `<img class="${theme}" src="../../${path}" alt="${alt}">`
+  }).join('')
+  return `<button class="screenshot" aria-controls="lightbox" aria-haspopup="dialog">${images}<span class="sr">を拡大表示</span></button>`
+}
 
 async function parsePost(file) {
   const source = (await read('content/posts/' + file)).replaceAll('\r\n', '\n')
@@ -119,7 +136,11 @@ function article(p, next) {
     ${next ? `<a href="../../${next.url}"><small>次の記事</small>${next.title} ${icon('arrow')}</a>` : ''}
     <a class="back" href="../../#articles">${icon('back', 18)}記事一覧に戻る</a>
     </div>
-  </article>`
+  </article>
+  <dialog id="lightbox" aria-label="スクリーンショット">
+    <button data-close aria-label="閉じる">${icon('close', 24)}</button>
+    <div class="zoom"></div>
+  </dialog>`
 }
 
 function dialog(id, title, body) {
