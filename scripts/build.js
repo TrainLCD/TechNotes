@@ -25,7 +25,7 @@ async function parsePost(file) {
   const source = (await read('content/posts/' + file)).replaceAll('\r\n', '\n')
   const parts = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)
   if (!parts || !/^[a-z0-9-]+\.md$/.test(file)) throw Error('Check filename and front matter: ' + file)
-  const { title, date, description, tags, art = 'train' } = parse(parts[1])
+  const { title, date, description, tags, art = 'train', speakerDeckId } = parse(parts[1])
   if (
     ![title, date, description].every((t) => typeof t === 'string' && t.trim()) ||
     !Array.isArray(tags) ||
@@ -34,6 +34,12 @@ async function parsePost(file) {
     new Date(date).toISOString().slice(0, 10) !== date
   )
     throw Error('Invalid title, date, description or tags: ' + file)
+  if (speakerDeckId !== undefined &&
+      (typeof speakerDeckId !== 'string' || !/^[a-f0-9]{32}$/.test(speakerDeckId)))
+    throw Error('Invalid speakerDeckId: ' + file)
+  const slides = speakerDeckId
+    ? `<iframe class="speakerdeck-iframe" frameborder="0" src="https://speakerdeck.com/player/${speakerDeckId}" title="${escape(title)}" allowfullscreen="true" allow="web-share" style="border: 0px; background: padding-box rgba(0, 0, 0, 0.1); margin: 0px; padding: 0px; border-radius: 6px; box-shadow: rgba(0, 0, 0, 0.2) 0px 5px 40px; width: 100%; height: auto; aspect-ratio: 560 / 315;" data-ratio="1.7777777777777777"></iframe>`
+    : ''
   const body = parts[2]
   const html = md.render(body).replaceAll('href="/posts/', 'href="../')
   const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, '')
@@ -47,7 +53,7 @@ async function parsePost(file) {
     tags,
     art,
     url: 'posts/' + file.slice(0, -3) + '/',
-    html,
+    html: slides + html,
   }
 }
 
