@@ -36,6 +36,7 @@ const next = stops.slice(current + 1).find(stop => stop.stopsHere)
 
 - 先頭の YAML に `title`、`date`、`description`、`tags` を指定します。[地下鉄対応の記事](content/posts/trainlcd-subway.md) が記入例です。
 - 一覧の挿絵は `art` で選べます。設定値は `train`（既定）、`cloud`、`atom`、`map`、`route`、`trace`、`screen` です。
+- 記事と同名の発表資料は、YAML の `speakerDeckId` に Speaker Deck の埋め込み URL の末尾にある32桁の英数字（小文字の16進数）を指定すると、本文の冒頭に表示されます。資料の閲覧にはインターネット接続が必要です。
 - コードブロックに言語名を指定すると、ビルド時に highlight.js が色付けします。未対応の言語はプレーンテキストで表示します。
 - 画像は `public/images/` に置き、記事から `![説明](../../images/example.webp)` と参照します。ヘッダーのアイコンは `src/splash-icon.png`、最新記事の設計図、ファビコン、サイト紹介のロゴは `src/logo.png` です。
 
