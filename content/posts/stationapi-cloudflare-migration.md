@@ -4,7 +4,7 @@ date: 2026-09-07
 description: 自宅の Raspberry Pi で動いていた StationAPI を Cloudflare Workers に移行し、Rust の検索処理と駅データを WebAssembly にまとめるまでの記録です。
 tags: [Cloudflare, StationAPI, Rust, WebAssembly]
 art: cloud
-speakerDeckId: db05663ff8dd4f5c9ddc05bd39abdf2b
+speakerDeckId: "db05663ff8dd4f5c9ddc05bd39abdf2b"
 ---
 
 **この記事はAIに丸投げしました**
