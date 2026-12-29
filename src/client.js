@@ -141,9 +141,12 @@ for(const button of all('[data-copy]')) button.onclick=async()=>{
 
 if ('serviceWorker' in navigator) {
   const root=document.body.dataset.root
-  const firstVisit=!navigator.serviceWorker.controller
+  // Capture both themes before a reader can move the images into the lightbox.
+  const firstArticle=!navigator.serviceWorker.controller && $('.reader')
+    ? {page:location.href,images:[...all('.prose img')].map(i=>i.src)}
+    : null
   navigator.serviceWorker.register(root+'sw.js').then(()=>navigator.serviceWorker.ready).then(reg=>{
     // The first navigation predates the worker. Save it and its images explicitly.
-    if(firstVisit && $('.reader')) reg.active.postMessage({page:location.href,images:[...all('.prose img')].map(i=>i.src)})
+    if(firstArticle) reg.active.postMessage(firstArticle)
   }).catch(()=>{})
 }

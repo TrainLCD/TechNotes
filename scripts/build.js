@@ -26,7 +26,7 @@ md.renderer.rules.table_close = () => '</table></div>'
 const renderImage = md.renderer.rules.image
 md.renderer.rules.image = (tokens, index, options, env, renderer) => {
   const token = tokens[index]
-  const match = /^\.\.\/\.\.\/(images\/screenshots\/[\w/-]+)-light\.png$/.exec(token.attrGet('src'))
+  const match = /^\.\.\/\.\.\/(images\/screenshots\/[\w-]+(?:[./][\w-]+)*)-light\.png$/.exec(token.attrGet('src'))
   if (!match || token.level !== 0) return renderImage(tokens, index, options, env, renderer)
 
   const alt = escape(renderer.renderInlineAsText(token.children, options, env))
