@@ -110,3 +110,7 @@ npx lighthouse@13.9.1 http://localhost:4321/ --preset=desktop --chrome-flags="--
 ```
 
 公開サーバーの応答時間や圧縮設定も結果に影響します。公開後は [PageSpeed Insights](https://pagespeed.web.dev/) で実際の URL を確認してください。
+
+## ライセンス
+
+TrainLCD Technical Notes は [MIT ライセンス](LICENSE) で公開しています。
