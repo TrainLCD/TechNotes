@@ -20,6 +20,16 @@ async function waitForCache(page, urls) {
   }, urls)
 }
 
+async function checkMasthead(page, selector) {
+  const target = page.locator(selector)
+  await target.evaluate((el) => el.scrollIntoView())
+  assert.ok(await page.evaluate(() => window.scrollY > 0))
+  const header = await page.locator('.masthead').boundingBox()
+  assert.equal(header.y, 0)
+  assert.ok((await target.boundingBox()).y >= header.height)
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
@@ -35,6 +45,7 @@ try {
   for (const width of [320, 375, 430, 680, 720, 810, 1024, 1440]) {
     await page.setViewportSize({ width, height: 880 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    await checkMasthead(page, '#articles')
   }
   await page.click('[data-view=grid]')
   assert.ok(await page.isVisible('.posts.grid'))
@@ -113,6 +124,7 @@ try {
     }
   })
   await reader.goto(base + 'posts/raptor-route-search/')
+  await checkMasthead(reader, '.prose h2:first-of-type')
   const viewer = reader.locator('#lightbox')
   const shots = reader.locator('.screenshot img:visible')
   async function checkScreenshots(theme) {
