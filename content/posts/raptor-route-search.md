@@ -13,14 +13,13 @@ speakerDeckId: "9a7b3a0beb5144c58d12ce04eb619b42"
 
 [Gunma.web #61の発表](https://speakerdeck.com/tinykitten/gunma-dot-web-61)でもお話ししたとおり、選べるのは同じ路線の駅や、あらかじめ登録してある直通先の駅に限られていました。でも、初めて使う人からすれば、行き先を検索して何も出てこなかったら「この路線には対応してないんだな」と思いますよね。
 
-そこで、駅や路線の情報を返すStationAPIに、乗り換えを含む経路を探す仕組みを入れました。使ったのは公共交通向けの経路探索アルゴリズム、**RAPTOR**です。ちょっと変わっているのは、鉄道の経路を探すのに時刻表を引かないところです。
+そこで、駅や路線の情報を返すStationAPIに、公共交通向けの経路探索アルゴリズム[RAPTORを導入しました](https://github.com/TrainLCD/StationAPI/pull/1686)。ちょっと変わっているのは、鉄道の経路を探すのに時刻表を引かないところです。
 
 ## 三鷹から「どっちの中目黒」に行く？
 
-三鷹を出発駅にして「中目黒」と検索すると、行き先の候補に中目黒が2つ出てきます。
+Android版のTrainLCD 10.21.0で、三鷹を出発駅にして「中目黒」と検索してみます。東急東横線と東京メトロ日比谷線の中目黒が、1件ずつ出てきました。
 
-- 中目黒（東急東横線）
-- 中目黒（東京メトロ日比谷線）
+![三鷹駅からの経路検索結果。赤い東急東横線の中目黒と、グレーの日比谷線の中目黒が並んでいます](../../images/screenshots/raptor/station-search-light.png)
 
 どっちを選んでも着くのは同じ中目黒駅です。だったら、検索結果もひとつでいい気がしますよね。
 
@@ -43,19 +42,22 @@ TrainLCDはこの液晶をスマホで再現するアプリです。行き先が
 
 どちらも乗り換えは2回です。だったら、早く着くのはどっちでしょうか。
 
-ここで、さっき「中目黒」と入力したときのことを思い出してみてください。行き先の候補を出すには、三鷹から東横線で中目黒に着ける経路がひとつでもあれば十分です。新宿経由と吉祥寺経由のどちらが早いかは、まだ分からなくてもいいんです。
+駅名検索では、三鷹から乗り換えて行けるかどうかを[幅優先探索](https://github.com/TrainLCD/StationAPI/blob/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f/stationapi/src/domain/route_topology.rs#L347-L408)で調べます。「中目黒」と入力すると、[東横線と日比谷線の両方が候補に出ます](https://github.com/TrainLCD/StationAPI/blob/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f/src/repository.rs#L2317-L2331)。
 
-そこで駅名の検索では、三鷹から電車1本で行ける駅、そこから1回乗り換えて行ける駅、という順に[幅優先探索](https://github.com/TrainLCD/StationAPI/blob/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f/stationapi/src/domain/route_topology.rs#L347-L408)でたどります。日比谷線で中目黒に着けるかどうかも同じように調べるので、[両方の中目黒が候補に並びます](https://github.com/TrainLCD/StationAPI/blob/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f/src/repository.rs#L2317-L2331)。
+東横線の中目黒をタップすると、ここからはRAPTORの出番です。新宿経由や吉祥寺経由など、東横線で中目黒に着く経路を探して、所要時間と乗り換え回数を比べます。
 
-東横線の中目黒をタップすると、今度は**どこで乗り換えれば、どれくらいで着けるか**を調べます。新宿経由なら中央線と埼京線、吉祥寺経由なら中央線と井の頭線。それぞれの電車に乗っている時間に、乗り換えにかかる時間も足して比べます。
+どんな経路が見つかったのか、アプリで見てみましょう。「行先を選択してください」と表示されたら「設定・列車種別」をタップします。次に、設定画面の「列車種別」をタップします。
 
-こうして所要時間と乗り換え回数の両方を考えながら経路を探すのに使っているのがRAPTORです。
+![中目黒方面の行先選択画面。「プリセットを保存」の下に「設定・列車種別」があります](../../images/screenshots/raptor/destination-light.png)
+![設定画面。「オートモード」の下に「列車種別」があり、中央特快が選ばれています](../../images/screenshots/raptor/settings-light.png)
 
-[StationAPIの794afd8](https://github.com/TrainLCD/StationAPI/tree/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f)で鉄道データを生成し、手元で検索すると6件の経路が返ってきました。今回はおすすめの先頭に出てきた **三鷹 → 新宿 → 渋谷 → 中目黒** を例に、探索の仕組みを見ていきます。
+東横線で中目黒に着く経路が「おすすめ順」に並びました。右上に「6件」と出ていますね。
+
+![東急東横線の中目黒方面の経路一覧。先頭の経路では三鷹から中央特快に乗ります](../../images/screenshots/raptor/routes-light.png)
+
+[StationAPIの794afd8](https://github.com/TrainLCD/StationAPI/tree/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f)で鉄道データを生成して手元で検索したときも、6件の経路が返ってきました。今回は先頭の **三鷹 → 新宿 → 渋谷 → 中目黒** を例に、探索の仕組みを見ていきます。
 
 ## RAPTORは乗り換えなし、1回、2回の順に経路を探す
-
-以前は、具体的な経路を探すときにも幅優先探索を使っていました。列車の種別と降りる駅の組み合わせを順番に試していく方法です。三鷹から中目黒は、[目的地にたどり着く前に探索の上限に達して0件になる例](https://github.com/TrainLCD/StationAPI/pull/1686)でした。
 
 [RAPTOR](https://www.microsoft.com/en-us/research/publication/round-based-public-transit-routing/)では、まず三鷹から乗り換えなしで行ける駅を調べて、それぞれの駅まで何分かかるかを記録します。例えば、中央線で新宿まで行けます。
 
@@ -140,9 +142,13 @@ StationAPIでは、おすすめ順を決めるときに、乗り換え1回につ
 
 ## 中央線の新宿と埼京線の新宿を両方残す
 
-どの電車に乗るかが決まったら、アプリは[区間ごとに駅の一覧を取得](https://github.com/TrainLCD/MobileApp/blob/ea30c13820e1e291cabddb0a4a49d3805de61dff/src/hooks/useDestinationSelection.ts#L150-L194)し、乗車駅から降車駅までを進行方向に沿ってつなぎます。ここで、先ほどの新宿の駅IDが違うことに意味が出てきます。
+先頭の経路を選び、行き先を選ぶ画面に戻って「停車駅を見る」をタップしてみます。
 
-探索中はひとつの新宿として扱いましたが、案内には中央線の新宿も埼京線の新宿も必要です。そこで[区間の境目で駅IDまで同じときだけ、重複する駅をひとつにまとめます](https://github.com/TrainLCD/MobileApp/blob/ea30c13820e1e291cabddb0a4a49d3805de61dff/src/utils/routeSearch.ts#L254-L271)。これで乗り換えを含む経路も、直通運転のときと同じように、ひと続きの駅一覧として車内案内に渡せます。
+![停車駅一覧。三鷹、中野、新宿、渋谷、中目黒の順に並び、新宿は1回だけ表示されています](../../images/screenshots/raptor/stops-light.png)
+
+中央線を降りるのも、埼京線に乗るのも新宿です。画面には新宿が1回だけ出てきますが、車内案内に使うデータには両方の新宿が残っています。
+
+アプリは[区間ごとに駅の一覧を取得](https://github.com/TrainLCD/MobileApp/blob/ea30c13820e1e291cabddb0a4a49d3805de61dff/src/hooks/useDestinationSelection.ts#L150-L194)し、乗車駅から降車駅までを進行方向に沿ってつなぎます。中央線の新宿と埼京線の新宿では、同じ駅名でも案内に使う路線名や駅番号が違います。そこで[区間の境目で駅IDまで同じときだけ、重複する駅をひとつにまとめます](https://github.com/TrainLCD/MobileApp/blob/ea30c13820e1e291cabddb0a4a49d3805de61dff/src/utils/routeSearch.ts#L254-L271)。これで乗り換えを含む経路も、直通運転のときと同じように、ひと続きの駅一覧として車内案内に渡せます。
 
 もちろん、実際に新宿で3分で乗り換えられるか、終電に間に合うかまでは分かりません。別の駅グループまで歩いて乗り換える経路も対象外です。曜日や時間帯が限られるS-TRAINなどは、[運行条件を確認したうえで自動探索から外しています](https://github.com/TrainLCD/StationAPI/blob/794afd80b1a8f9d9f3592bb74ac5f32ed4ad577f/docs/route-service-audit.md)。
 

@@ -39,6 +39,7 @@ const next = stops.slice(current + 1).find(stop => stop.stopsHere)
 - 記事と同名の発表資料を本文冒頭に表示するには、YAML に `speakerDeckId: "db05663ff8dd4f5c9ddc05bd39abdf2b"` のように記入します。Speaker Deck の埋め込み URL 末尾の ID（32 桁の小文字の 16 進数）は、数字だけの場合も文字列として読み込めるよう、必ず引用符で囲んでください。資料の閲覧にはインターネット接続が必要です。
 - コードブロックに言語名を指定すると、ビルド時に highlight.js が色付けします。未対応の言語はプレーンテキストで表示します。
 - 画像は `public/images/` に置き、記事から `![説明](../../images/example.webp)` と参照します。ヘッダーのアイコンは `src/splash-icon.png`、最新記事の設計図、ファビコン、サイト紹介のロゴは `src/logo.png` です。
+- テーマに合わせて切り替える実機スクリーンショットは、同じ画面をライトとダークで撮影し、`public/images/screenshots/` 以下に `名前-light.png` と `名前-dark.png` の組で置きます。本文には `![説明](../../images/screenshots/raptor/routes-light.png)` のようにライト版だけを記載します。画像をクリックすると記事内で拡大し、もう一度クリックすると本文に戻ります。
 
 ## Cloudflare Workers Static Assets に公開する
 

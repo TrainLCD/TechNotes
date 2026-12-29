@@ -37,7 +37,7 @@ for (const button of all('[data-open]')) button.onclick=()=>{
   }
   dialog.showModal()
 }
-for (const dialog of all('dialog')){
+for (const dialog of all('dialog:not(#lightbox)')){
   dialog.querySelector('[data-close]').onclick=()=>dialog.close()
   dialog.onclick=event=>{
     if (event.target.closest('a')) dialog.close()
@@ -45,6 +45,56 @@ for (const dialog of all('dialog')){
     const r=dialog.getBoundingClientRect()
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) dialog.close()
   }
+}
+const lightbox=$('#lightbox')
+if(lightbox){
+  const zoom=lightbox.querySelector('.zoom')
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  let source
+  let motion
+
+  // Lay out the destination first, then animate from the previous on-screen bounds.
+  function animateZoom(before, target){
+    motion?.cancel()
+    if(reduceMotion.matches) return
+    const base=zoom.getBoundingClientRect()
+    const frame=rect=>({
+      transform:`translate(${rect.left-base.left}px,${rect.top-base.top}px) scale(${rect.width/base.width})`
+    })
+    motion=zoom.animate([frame(before),frame(target||base)],{
+      duration:target ? 220 : 260,
+      easing:target ? 'ease-in-out' : 'cubic-bezier(.2,.75,.2,1)',
+      fill:'both'
+    })
+    return motion
+  }
+  for(const button of all('.screenshot')) button.onclick=()=>{
+    const rect=button.getBoundingClientRect()
+    if(!rect.width||!rect.height) return
+    source=button
+    // Move the loaded images without collapsing their space in the article.
+    source.style.aspectRatio=rect.width+'/'+rect.height
+    zoom.replaceChildren(...source.querySelectorAll('img'))
+    lightbox.showModal()
+    lightbox.scrollTop=0
+    animateZoom(rect)
+  }
+  function restore(){
+    motion?.cancel()
+    source.prepend(...zoom.childNodes)
+    source.style.aspectRatio=''
+    lightbox.classList.remove('closing')
+    lightbox.close()
+  }
+  function dismiss(){
+    if(lightbox.classList.contains('closing')) return
+    const exit=animateZoom(zoom.getBoundingClientRect(),source.getBoundingClientRect())
+    if(!exit) return restore()
+    lightbox.classList.add('closing')
+    exit.onfinish=restore
+  }
+  lightbox.oncancel=event=>{event.preventDefault();dismiss()}
+  lightbox.onclick=dismiss
 }
 const select=$('.filter select')
 if(select) {
