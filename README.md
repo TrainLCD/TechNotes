@@ -15,6 +15,8 @@ npm run dev
 
 ## 記事を追加する
 
+記事を書くときや修正するときは、[執筆と推敲の手順](AGENTS.md#記事の執筆と推敲)に沿って原稿全体を確認します。
+
 `content/posts/` に、小文字の英数字とハイフンで名前を付けた Markdown ファイルを追加します。たとえば `next-station.md` の URL は `posts/next-station/` です。日付が最も新しい記事がトップの大きな枠に入ります。
 
 ````markdown
