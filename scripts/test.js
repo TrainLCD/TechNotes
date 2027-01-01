@@ -52,6 +52,10 @@ try {
   for (const width of [320, 375, 430, 680, 720, 810, 1024, 1440]) {
     await page.setViewportSize({ width, height: 880 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    const footer = page.locator('footer .wrap')
+    const logo = await footer.getByRole('img').boundingBox()
+    assert.equal(logo.x, (await footer.boundingBox()).x)
+    assert.equal(logo.width, width <= 680 ? 180 : 240.25)
     await checkMasthead(page, '#articles')
   }
   await page.click('[data-view=grid]')

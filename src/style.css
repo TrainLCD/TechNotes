@@ -256,7 +256,7 @@ pre code { display:block; padding:18px 22px; font-size:14px; background:none; ov
   dialog { padding:23px }
   footer { margin-top:36px }
   footer .wrap { grid-template-columns:1fr auto; gap:20px 12px; padding-block:24px }
-  footer svg { grid-column:1/-1; justify-self:center }
+  footer svg { grid-column:1/-1; justify-self:start; width:180px }
 }
 @media(max-width:540px) {
   .feature img { top:auto; left:auto; bottom:14px; right:6%; transform:none; width:36%; max-width:121px; filter:grayscale(1) contrast(1.97) brightness(1.6) }
