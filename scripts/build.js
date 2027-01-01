@@ -183,7 +183,7 @@ async function build() {
   </div></header>
   <main class="wrap">${content}</main>
   <footer><div class="wrap">
-    <svg width="245" height="40" viewBox="0 0 980 160" role="img" aria-label="The combination of Alpha. A piece of something else." lang="en">
+    <svg width="240.25" height="40" viewBox="0 0 961 160" role="img" aria-label="The Combination of Alpha. A piece of something else." lang="en">
       <use href="${root}images/footer-logo.svg#logo"/>
     </svg>
     <small>© TrainLCD Technical Notes</small>
