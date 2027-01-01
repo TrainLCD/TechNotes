@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="752" height="561" viewBox="0 0 560 418" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">歩行を再現したテストでのスマホの加速度</title>
+  <desc id="desc">テスト開始から31秒後を起点に、5秒間のデータをグラフにしました。上下に揺れる間隔は0.5秒から0.6秒です。水平加速度の大きさの平均は約0.63 m/s²で、向きも含めて平均したときの大きさは約0.03 m/s²です。</desc>
+  <style>
+    text { font: 20px sans-serif; fill: #172e4c; font-variant-numeric: tabular-nums }
+    .label { font-weight: 700 }
+    .red { fill: #ac3034; font-weight: 700 }
+  </style>
+  <rect width="560" height="418" rx="16" fill="#f4f7fc"/>
+  <text class="label" x="20" y="34">上下の加速度（m/s²）</text>
+  <circle cx="353" cy="27" r="6" fill="#bf3638"/>
+  <text x="369" y="34">上向きの振れ</text>
+  <g stroke="#c9d4e5" fill="none">
+    <path d="M64 55V201 M158 55V201 M252 55V201 M346 55V201 M440 55V201 M534 55V201"/>
+    <path d="M64 108H534 M64 148H534" stroke="#8395ab" stroke-dasharray="5 4"/>
+    <path d="M64 128H534"/>
+  </g>
+  <g text-anchor="end">
+    <text x="56" y="114">+0.5</text>
+    <text x="56" y="156">−0.5</text>
+  </g>
+  <polyline fill="none" stroke="#1454a4" stroke-width="3" stroke-linejoin="round" points="73.4,64.5 82.8,93.7 92.2,162.3 101.6,191.5 111.0,147.8 120.4,81.3 129.8,68.5 139.2,124.0 148.6,184.1 158.0,179.8 167.4,116.0 176.8,66.0 186.2,87.2 195.6,155.2 205.0,192.0 214.4,155.2 223.8,87.2 233.2,66.0 242.6,116.0 252.0,179.8 261.4,184.1 270.8,124.0 280.2,68.5 289.6,81.3 299.0,147.8 308.4,191.5 317.8,162.3 327.2,93.7 336.6,64.5 346.0,108.2 355.4,174.7 364.8,187.5 374.2,132.0 383.6,71.9 393.0,76.2 402.4,140.0 411.8,190.0 421.2,168.8 430.6,100.8 440.0,64.0 449.4,100.8 458.8,168.8 468.2,190.0 477.6,140.0 487.0,76.2 496.4,71.9 505.8,132.0 515.2,187.5 524.6,174.7 534.0,108.2"/>
+  <g fill="#bf3638" stroke="#fff" stroke-width="1.5">
+    <circle cx="120.4" cy="81.3" r="6"/>
+    <circle cx="176.8" cy="66.0" r="6"/>
+    <circle cx="223.8" cy="87.2" r="6"/>
+    <circle cx="280.2" cy="68.5" r="6"/>
+    <circle cx="327.2" cy="93.7" r="6"/>
+    <circle cx="383.6" cy="71.9" r="6"/>
+    <circle cx="430.6" cy="100.8" r="6"/>
+    <circle cx="487.0" cy="76.2" r="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="64" y="224">31秒</text>
+    <text x="158" y="224">32秒</text>
+    <text x="252" y="224">33秒</text>
+    <text x="346" y="224">34秒</text>
+    <text x="440" y="224">35秒</text>
+    <text x="534" y="224">36秒</text>
+  </g>
+  <path d="M20 245H540" stroke="#c9d4e5"/>
+  <text class="label" x="20" y="278">水平加速度（m/s²）</text>
+  <text x="20" y="321">大きさを平均</text>
+  <text x="20" y="367">向きも含めて平均</text>
+  <g fill="#1454a4">
+    <rect x="203" y="301" width="260.09" height="23" rx="3"/>
+    <rect x="203" y="347" width="14.00" height="23" rx="3"/>
+  </g>
+  <text x="475" y="321" class="label">0.63</text>
+  <text x="230" y="367" class="label">0.03</text>
+  <path d="M327.5 289V377" stroke="#ac3034" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <text class="red" x="328" y="401" text-anchor="middle">判定の基準 0.30</text>
+</svg>
