@@ -30,6 +30,12 @@ async function checkMasthead(page, selector) {
   await page.evaluate(() => window.scrollTo(0, 0))
 }
 
+async function checkFooterLogo(page) {
+  const logo = page.locator('footer').getByRole('img')
+  // The outer SVG keeps its dimensions even if the external reference fails to load.
+  assert.ok(await logo.evaluate((svg) => svg.getBBox().width > 0))
+}
+
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
@@ -39,6 +45,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(base)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await checkFooterLogo(page)
   const latest = await page.locator('.feature').getAttribute('href')
   const articles = await page.locator('.post h3 a').evaluateAll((links) => links.map((a) => a.href))
   assert.equal(articles[0], base + latest)
@@ -107,11 +114,12 @@ try {
   // A reader who follows a direct link has never loaded the homepage.
   const direct = await browser.newPage({ colorScheme: 'dark' })
   await direct.goto(articles[0] + '?source=direct')
-  await waitForCache(direct, [articles[0]])
+  await waitForCache(direct, [articles[0], base + 'images/footer-logo.svg'])
   await direct.context().setOffline(true)
   await direct.goto(articles[0])
   assert.equal(await direct.locator('.prose').textContent(), original)
   assert.equal(await direct.getAttribute('html', 'data-theme'), 'dark')
+  await checkFooterLogo(direct)
   const reader = await browser.newPage({ colorScheme: 'dark', hasTouch: true })
   // Delay the first registration until the reader has moved a pair into the lightbox.
   await reader.addInitScript(() => {

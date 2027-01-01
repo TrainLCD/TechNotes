@@ -182,7 +182,13 @@ async function build() {
     </div>
   </div></header>
   <main class="wrap">${content}</main>
-  <footer><div class="wrap"><small>© TrainLCD Technical Notes</small><a href="https://github.com/TrainLCD/TechNotes">GitHub ↗</a></div></footer>
+  <footer><div class="wrap">
+    <svg width="245" height="40" viewBox="0 0 980 160" role="img" aria-label="The combination of Alpha. A piece of something else." lang="en">
+      <use href="${root}images/footer-logo.svg#logo"/>
+    </svg>
+    <small>© TrainLCD Technical Notes</small>
+    <a href="https://github.com/TrainLCD/TechNotes">GitHub ↗</a>
+  </div></footer>
   ${dialog('menu', 'メニュー', `<nav>${nav}</nav>`)}
   ${dialog('topics', 'タグ一覧', `<div class="tags">${allTags.map((t) => tagLink(root, t, `<small>${posts.filter((p) => p.tags.includes(t)).length}</small>`)).join('')}</div>`)}
   ${dialog(
