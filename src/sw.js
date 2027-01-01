@@ -1,6 +1,7 @@
 const root = self.registration.scope
 const prefix = 'trainlcd:' + root
 const shell = prefix + 'shell-__REVISION__'
+const shellImages = ['logo.webp', 'splash-icon.webp', 'blueprint.webp', 'footer-logo.svg'].map(name => root + 'images/' + name)
 const library = prefix + 'articles'
 const local = url => url.startsWith(root)
 const key = url => url.split(/[?#]/)[0].replace(/\/index\.html$/, '/')
@@ -9,7 +10,7 @@ const pageUrl = url => /^posts\/[a-z0-9-]+\/?$/.test(url.slice(root.length))
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shell)
-    await cache.addAll(['./', 'images/logo.webp', 'images/splash-icon.webp', 'images/blueprint.webp'])
+    await cache.addAll(['./', ...shellImages])
     await self.skipWaiting()
   })())
 })
@@ -68,7 +69,7 @@ self.addEventListener('fetch', event => {
   const req = event.request
   if (req.method !== 'GET' || !local(req.url)) return
   const url = key(req.url)
-  if ([root + 'images/logo.webp', root + 'images/splash-icon.webp', root + 'images/blueprint.webp'].includes(url)) {
+  if (shellImages.includes(url)) {
     event.respondWith(caches.open(shell).then(async cache => (await cache.match(url)) || fetch(req)))
     return
   }

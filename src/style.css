@@ -28,7 +28,7 @@ svg { flex-shrink:0 }
 .wrap { width:min(1104px,89%); margin-inline:auto }
 main { flex:1 }
 .masthead { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--rule) }
-.masthead .wrap,nav,.brand,.actions,.toolbar,.filters,.filter,.view,footer .wrap,.intro,.modal-title { display:flex; align-items:center }
+.masthead .wrap,nav,.brand,.actions,.toolbar,.filters,.filter,.view,.intro,.modal-title { display:flex; align-items:center }
 .masthead .wrap { height:var(--masthead-height); gap:30px }
 .brand { gap:14px; font-weight:700; letter-spacing:-.8px; font-size:24px; margin-right:auto; line-height:1.15 }
 .brand img,.intro img { border-radius:5px }
@@ -70,7 +70,7 @@ nav { gap:32px; font-size:14px; font-weight:600 }
 .icon-arrow,.icon-right { transition:transform .2s }
 a:hover .icon-arrow,.post:has(h3 a:hover) .icon-right { transform:translateX(4px) }
 #articles { margin-top:48px; scroll-margin-top:15px }
-.toolbar,.modal-title,footer .wrap { justify-content:space-between }
+.toolbar,.modal-title { justify-content:space-between }
 .toolbar { margin-bottom:6px }
 .toolbar h2 { font-size:26px; letter-spacing:.04em; display:flex; align-items:center; gap:13px }
 .toolbar h2::before { content:''; width:5px; height:26px; background:var(--blue); border-radius:2px }
@@ -113,7 +113,8 @@ a:hover .icon-arrow,.post:has(h3 a:hover) .icon-right { transform:translateX(4px
 .grid h3 { font-size:19px }
 .grid .icon-right { display:none }
 footer { margin-top:72px; color:var(--muted); border-top:1px solid var(--rule) }
-footer .wrap { min-height:94px; font-size:14px }
+footer .wrap { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:24px; min-height:94px; font-size:14px }
+footer svg { max-width:100%; height:auto }
 footer small { font-size:13px }
 dialog { width:min(92%,540px); padding:28px; border-radius:16px; border:1px solid var(--rule); color:var(--ink); background:var(--bg); max-height:80dvh }
 body:has(dialog[open]) { overflow:hidden }
@@ -254,6 +255,8 @@ pre code { display:block; padding:18px 22px; font-size:14px; background:none; ov
   .prose h2 { font-size:21px; padding-left:12px }
   dialog { padding:23px }
   footer { margin-top:36px }
+  footer .wrap { grid-template-columns:1fr auto; gap:20px 12px; padding-block:24px }
+  footer svg { grid-column:1/-1; justify-self:center }
 }
 @media(max-width:540px) {
   .feature img { top:auto; left:auto; bottom:14px; right:6%; transform:none; width:36%; max-width:121px; filter:grayscale(1) contrast(1.97) brightness(1.6) }
